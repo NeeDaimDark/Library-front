@@ -1,0 +1,76 @@
+<div class="book-detail-container">
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="loading-container">
+      <div class="spinner"></div>
+      <p>Loading book details...</p>
+    </div>
+  } @else if (error()) {
+    <!-- Error State -->
+    <div class="error-container">
+      <div class="alert alert-danger">
+        <p>{{ error() }}</p>
+      </div>
+      <button class="btn btn-secondary" (click)="onBack()">Back to Books</button>
+    </div>
+  } @else if (book()) {
+    <!-- Success State -->
+    <div class="detail-header">
+      <button class="btn-back" (click)="onBack()">← Back to Books</button>
+      <h1>{{ book()!.title }}</h1>
+    </div>
+
+    <div class="book-content">
+      <div class="book-info">
+        <div class="info-group">
+          <label>Author</label>
+          <p class="info-value">{{ book()!.author }}</p>
+        </div>
+
+        <div class="info-row">
+          <div class="info-group">
+            <label>ISBN</label>
+            <p class="info-value">{{ book()!.isbn || '—' }}</p>
+          </div>
+
+          <div class="info-group">
+            <label>Publication Year</label>
+            <p class="info-value">{{ book()!.year || '—' }}</p>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <div class="info-group">
+            <label>Created</label>
+            <p class="info-value">{{ formatDate(book()!.created_at) }}</p>
+          </div>
+
+          @if (book()!.updated_at) {
+            <div class="info-group">
+              <label>Last Updated</label>
+              <p class="info-value">{{ formatDate(book()!.updated_at) }}</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="book-actions">
+        <button
+          class="btn btn-primary"
+          (click)="onEdit()"
+          [disabled]="loading()"
+        >
+          ✏️ Edit Book
+        </button>
+
+        <button
+          class="btn btn-danger"
+          (click)="onDelete()"
+          [disabled]="loading()"
+        >
+          🗑️ Delete Book
+        </button>
+      </div>
+    </div>
+  }
+</div>

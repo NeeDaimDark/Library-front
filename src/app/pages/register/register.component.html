@@ -1,0 +1,97 @@
+<div class="register-container">
+  <div class="register-card">
+    <h1>📚 Library</h1>
+    <h2>Create Account</h2>
+    
+    <form [formGroup]="registerForm" (ngSubmit)="onRegister()">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input 
+          type="text" 
+          id="username" 
+          formControlName="username"
+          placeholder="Choose a username (min 3 characters)"
+          class="form-control"
+        />
+        <div class="error" *ngIf="isFieldInvalid('username')">
+          Username must be at least 3 characters
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input 
+          type="email" 
+          id="email" 
+          formControlName="email"
+          placeholder="Enter your email"
+          class="form-control"
+        />
+        <div class="error" *ngIf="isFieldInvalid('email')">
+          Please enter a valid email
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-field">
+          <input 
+            [type]="showPassword() ? 'text' : 'password'" 
+            id="password" 
+            formControlName="password"
+            placeholder="Enter your password (min 6 characters)"
+            class="form-control"
+          />
+          <button 
+            type="button" 
+            class="toggle-password" 
+            (click)="togglePasswordVisibility()"
+            tabindex="-1"
+          >
+            {{ showPassword() ? '🔓' : '🔒' }}
+          </button>
+        </div>
+        <div class="error" *ngIf="isFieldInvalid('password')">
+          Password must be at least 6 characters
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Retype Password</label>
+        <div class="password-field">
+          <input 
+            [type]="showConfirmPassword() ? 'text' : 'password'" 
+            id="confirmPassword" 
+            formControlName="confirmPassword"
+            placeholder="Retype your password"
+            class="form-control"
+          />
+          <button 
+            type="button" 
+            class="toggle-password" 
+            (click)="toggleConfirmPasswordVisibility()"
+            tabindex="-1"
+          >
+            {{ showConfirmPassword() ? '🔓' : '🔒' }}
+          </button>
+        </div>
+        <div class="error" *ngIf="isFieldInvalid('confirmPassword')">
+          {{ getFieldError('confirmPassword') || 'Please confirm your password' }}
+        </div>
+      </div>
+
+      <button type="submit" [disabled]="registerForm.invalid || isLoading()" class="btn-register">
+        {{ isLoading() ? 'Creating Account...' : 'Sign Up' }}
+      </button>
+    </form>
+
+    <div class="error-message" *ngIf="errorMessage()">
+      {{ errorMessage() }}
+    </div>
+
+    <p class="login-link">
+      Already have an account? <a [routerLink]="loginRoute">Login</a>
+    </p>
+  </div>
+</div>
+

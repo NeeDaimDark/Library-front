@@ -1,0 +1,178 @@
+<div class="books-container">
+  <div class="books-header">
+    <div class="header-top">
+      <h1>Library Books</h1>
+      <button class="btn btn-primary" (click)="onAddBook()">
+        + Add New Book
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Alert -->
+  @if (error()) {
+    <div class="alert alert-danger">
+      <div class="alert-content">
+        <span>{{ error() }}</span>
+        <button class="btn-retry" (click)="onRetry()">Retry</button>
+      </div>
+    </div>
+  }
+
+  <!-- Filter Section -->
+  <div class="filter-section">
+    <form [formGroup]="filterForm" class="filter-form">
+      <div class="filter-group">
+        <label for="title">Title</label>
+        <input
+          id="title"
+          type="text"
+          class="filter-input"
+          placeholder="Search by title..."
+          formControlName="title"
+          (change)="onFilterChange()"
+        />
+      </div>
+
+      <div class="filter-group">
+        <label for="author">Author</label>
+        <input
+          id="author"
+          type="text"
+          class="filter-input"
+          placeholder="Search by author..."
+          formControlName="author"
+          (change)="onFilterChange()"
+        />
+      </div>
+
+      <div class="filter-group">
+        <label for="year">Publication Year</label>
+        <input
+          id="year"
+          type="number"
+          class="filter-input"
+          placeholder="e.g., 2023"
+          formControlName="year"
+          min="1000"
+          max="2100"
+          (change)="onFilterChange()"
+        />
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="onResetFilters()"
+      >
+        Reset Filters
+      </button>
+    </form>
+  </div>
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <div class="spinner"></div>
+      <p>Loading books...</p>
+    </div>
+  } @else {
+    <!-- Books Table -->
+    <div class="table-container">
+      @if (books().length > 0) {
+        <table class="books-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Author</th>
+              <th>ISBN</th>
+              <th>Year</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (book of books(); track book.id) {
+              <tr>
+                <td class="book-title">{{ book.title }}</td>
+                <td>{{ book.author }}</td>
+                <td class="isbn">{{ book.isbn || "—" }}</td>
+                <td class="year">{{ book.year || "—" }}</td>
+                <td class="date">{{ formatDate(book.created_at) }}</td>
+                <td class="actions">
+                  <button
+                    type="button"
+                    class="btn-action btn-view"
+                    title="View details"
+                    (click)="onViewBook(book.id)"
+                  >
+                    👁️
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-action btn-edit"
+                    title="Edit book"
+                    (click)="onEditBook(book.id)"
+                  >
+                    ✏️
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-action btn-delete"
+                    title="Delete book"
+                    (click)="onDeleteBook(book.id)"
+                  >
+                    🗑️
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <div class="no-books-message">
+          <p>No books found. Try adjusting your filters.</p>
+        </div>
+      }
+    </div>
+
+    <!-- Pagination Section -->
+    <div class="pagination-section">
+      <div class="pagination-info">
+        <label for="pageSize">Items per page:</label>
+        <select
+          id="pageSize"
+          class="page-size-select"
+          [ngModel]="currentPageSize()"
+          (ngModelChange)="onPageSizeChange($event)"
+        >
+          @for (size of pageSizes; track size) {
+            <option [value]="size">{{ size }}</option>
+          }
+        </select>
+
+        <span class="pagination-text">
+          Page {{ paginationData().page }} of {{ paginationData().total_pages }}
+          (Total: {{ paginationData().total }} books)
+        </span>
+      </div>
+
+      <div class="pagination-controls">
+        <button
+          class="btn btn-pagination"
+          (click)="onPreviousPage()"
+          [disabled]="!hasPreviousPage() || isLoading()"
+        >
+          ← Previous
+        </button>
+
+        <button
+          class="btn btn-pagination"
+          (click)="onNextPage()"
+          [disabled]="!hasNextPage() || isLoading()"
+        >
+          Next →
+        </button>
+      </div>
+    </div>
+  }
+</div>

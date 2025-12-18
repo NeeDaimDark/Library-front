@@ -1,0 +1,134 @@
+<div class="form-container">
+  <div class="form-header">
+    @if (isEditMode()) {
+      <h1>Edit Book</h1>
+      <p>Update the book details below</p>
+    } @else {
+      <h1>Add New Book</h1>
+      <p>Fill in the details below to add a new book to the library</p>
+    }
+  </div>
+
+  <!-- Error Alert -->
+  @if (error()) {
+    <div class="alert alert-danger">
+      <span>{{ error() }}</span>
+    </div>
+  }
+
+  <!-- Success Alert -->
+  @if (success()) {
+    <div class="alert alert-success">
+      <span>✓ Book created successfully! Redirecting...</span>
+    </div>
+  }
+
+  <!-- Form -->
+  <form [formGroup]="bookForm" (ngSubmit)="onSubmit()" class="book-form">
+    <div class="form-group">
+      <label for="title">Title *</label>
+      <input
+        id="title"
+        type="text"
+        class="form-input"
+        placeholder="Enter book title"
+        formControlName="title"
+        [class.input-error]="
+          bookForm.get('title')?.invalid &&
+          bookForm.get('title')?.touched
+        "
+      />
+      @if (bookForm.get('title')?.invalid && bookForm.get('title')?.touched) {
+        <span class="error-message">{{ titleError }}</span>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="author">Author *</label>
+      <input
+        id="author"
+        type="text"
+        class="form-input"
+        placeholder="Enter author name"
+        formControlName="author"
+        [class.input-error]="
+          bookForm.get('author')?.invalid &&
+          bookForm.get('author')?.touched
+        "
+      />
+      @if (bookForm.get('author')?.invalid && bookForm.get('author')?.touched) {
+        <span class="error-message">{{ authorError }}</span>
+      }
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="isbn">ISBN</label>
+        <input
+          id="isbn"
+          type="text"
+          class="form-input"
+          placeholder="e.g., 978-0-7432-7356-5"
+          formControlName="isbn"
+          [class.input-error]="
+            bookForm.get('isbn')?.invalid && bookForm.get('isbn')?.touched
+          "
+        />
+        @if (bookForm.get('isbn')?.invalid && bookForm.get('isbn')?.touched) {
+          <span class="error-message">{{ isbnError }}</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="year">Publication Year</label>
+        <input
+          id="year"
+          type="number"
+          class="form-input"
+          placeholder="e.g., 2023"
+          formControlName="year"
+          min="1000"
+          max="2100"
+          [class.input-error]="
+            bookForm.get('year')?.invalid && bookForm.get('year')?.touched
+          "
+        />
+        @if (bookForm.get('year')?.invalid && bookForm.get('year')?.touched) {
+          <span class="error-message">{{ yearError }}</span>
+        }
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="loading() || bookForm.invalid"
+      >
+        @if (loading()) {
+          <span class="spinner-small"></span>
+          @if (isEditMode()) {
+            Updating...
+          } @else {
+            Creating...
+          }
+        } @else {
+          @if (isEditMode()) {
+            Save Changes
+          } @else {
+            Create Book
+          }
+        }
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="onCancel()"
+        [disabled]="loading()"
+      >
+        Cancel
+      </button>
+    </div>
+  </form>
+</div>

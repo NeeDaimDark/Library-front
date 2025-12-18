@@ -1,0 +1,58 @@
+<div class="login-container">
+  <div class="login-card">
+    <h1>📚 Library</h1>
+    <h2>Login</h2>
+    
+    <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input 
+          type="text" 
+          id="username" 
+          formControlName="username"
+          placeholder="Enter your username"
+          class="form-control"
+        />
+        <div class="error" *ngIf="isFieldInvalid('username')">
+          Username is required
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-field">
+          <input 
+            [type]="showPassword() ? 'text' : 'password'" 
+            id="password" 
+            formControlName="password"
+            placeholder="Enter your password"
+            class="form-control"
+          />
+          <button 
+            type="button" 
+            class="toggle-password"
+            (click)="togglePasswordVisibility()"
+            [title]="showPassword() ? 'Hide password' : 'Show password'"
+          >
+            {{ showPassword() ? '🔓' : '🔒' }}
+          </button>
+        </div>
+        <div class="error" *ngIf="isFieldInvalid('password')">
+          Password is required
+        </div>
+      </div>
+
+      <button type="submit" [disabled]="loginForm.invalid || isLoading()" class="btn-login">
+        {{ isLoading() ? 'Logging in...' : 'Login' }}
+      </button>
+    </form>
+
+    <div class="error-message" *ngIf="errorMessage()">
+      {{ errorMessage() }}
+    </div>
+
+    <p class="signup-link">
+      Don't have an account? <a [routerLink]="registerRoute">Sign up</a>
+    </p>
+  </div>
+</div>
